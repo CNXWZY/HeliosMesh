@@ -1,1 +1,0 @@
-Added centralized parseJsonOrError + apiError/methodNotAllowed/notFound. Integration tests assert 400 INVALID_JSON and 405 METHOD_NOT_ALLOWED.

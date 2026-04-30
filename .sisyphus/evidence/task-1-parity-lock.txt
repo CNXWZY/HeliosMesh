@@ -1,1 +1,0 @@
-Created parity-matrix.md and architecture-invariants.md; lint:docs expected pass.

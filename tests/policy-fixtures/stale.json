@@ -1,5 +1,0 @@
-{
-  "candidates": [
-    {"host":"a.example.net","port":443,"asn":"AS100","provider":"p1","latencyMs":40,"successRate":0.99,"observedAt":1000}
-  ]
-}

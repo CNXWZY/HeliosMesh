@@ -1,1 +1,0 @@
-Policy fixtures added; deterministic selection test added.

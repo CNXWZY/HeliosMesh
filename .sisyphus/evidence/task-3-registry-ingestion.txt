@@ -1,1 +1,0 @@
-Registry validation includes trust-tier enrichment and anomaly detection.

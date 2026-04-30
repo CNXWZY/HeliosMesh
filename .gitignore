@@ -1,5 +1,7 @@
 node_modules/
 .wrangler/
+.sisyphus/
+tests/
 .env
 .env.*
 !.env.example
