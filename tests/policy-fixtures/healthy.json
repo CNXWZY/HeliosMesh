@@ -1,0 +1,7 @@
+{
+  "candidates": [
+    {"host":"a.example.net","port":443,"asn":"AS100","provider":"p1","latencyMs":40,"successRate":0.99,"observedAt":1735689600000},
+    {"host":"b.example.net","port":443,"asn":"AS200","provider":"p2","latencyMs":60,"successRate":0.95,"observedAt":1735689600000},
+    {"host":"c.example.net","port":443,"asn":"AS300","provider":"p3","latencyMs":80,"successRate":0.93,"observedAt":1735689600000}
+  ]
+}

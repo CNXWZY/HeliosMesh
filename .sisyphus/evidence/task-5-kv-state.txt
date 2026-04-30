@@ -1,0 +1,1 @@
+Implemented KV-backed store with fallback memory state in src/state/kvStore.js and integrated into src/index.js.

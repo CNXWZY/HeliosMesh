@@ -1,0 +1,29 @@
+{
+  "name": "heliosmesh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test",
+    "test:policy": "node --test tests/policy.test.js",
+    "test:registry": "node --test tests/registry/registry.test.js",
+    "test:health": "node --test tests/health/health.test.js",
+    "test:fallback": "node --test tests/fallback/fallback.test.js",
+    "test:subscription": "node --test tests/subscription/subscription.test.js",
+    "test:observability": "node --test tests/observability/observability.test.js",
+    "test:integration": "node --test tests/integration.test.js",
+    "test:diversity": "node --test tests/diversity/diversity.test.js",
+    "lint": "node --check src/index.js",
+    "lint:docs": "node scripts/lint-docs.js",
+    "build": "wrangler deploy --dry-run",
+    "verify:release": "node scripts/verify-release.js",
+    "kv:export": "node scripts/kv-export.js",
+    "kv:import": "node scripts/kv-import.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.14.1"
+  }
+}

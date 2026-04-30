@@ -1,0 +1,17 @@
+name = "heliosmesh"
+main = "src/index.js"
+compatibility_date = "2026-01-20"
+
+[vars]
+ENABLE_VLESS = "yes"
+ENABLE_TROJAN = "yes"
+ENABLE_XHTTP = "yes"
+DIVERSITY_ASN_CAP = "0.45"
+MAX_FALLBACK_DEPTH = "2"
+HEALTH_STALENESS_MS = "300000"
+POLICY_VERSION = "v1.0.0"
+
+# Bind a KV namespace as C in Cloudflare dashboard or via wrangler environments.
+# [[kv_namespaces]]
+# binding = "C"
+# id = "<your-kv-namespace-id>"

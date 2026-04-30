@@ -1,0 +1,214 @@
+openapi: 3.0.3
+info:
+  title: HeliosMesh API
+  version: 1.1.0
+servers:
+  - url: https://your-worker.workers.dev
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /panel:
+    get:
+      summary: Management panel HTML
+      responses:
+        '200':
+          description: HTML page
+          content:
+            text/html: {}
+  /api/config:
+    get:
+      summary: Get runtime config
+      responses:
+        '200':
+          description: Config payload
+    post:
+      summary: Update runtime config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigInput'
+      responses:
+        '200':
+          description: Config updated
+        '400':
+          description: Validation or JSON error
+  /api/preferred-ips:
+    get:
+      summary: Get preferred IP list
+      responses:
+        '200':
+          description: Preferred list
+    post:
+      summary: Append preferred IPs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/PreferredIp'
+                - type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Added
+        '400':
+          description: Validation or JSON error
+    put:
+      summary: Replace preferred IPs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Replaced
+        '400':
+          description: Validation or JSON error
+    delete:
+      summary: Clear preferred IPs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [all]
+              properties:
+                all:
+                  type: boolean
+                  enum: [true]
+      responses:
+        '200':
+          description: Cleared
+        '400':
+          description: Invalid payload or JSON error
+  /api/candidates/validate:
+    post:
+      summary: Validate candidate list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source:
+                  type: object
+                candidates:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Validation result
+        '400':
+          description: JSON error
+  /api/policy/select:
+    post:
+      summary: Select candidate by policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source:
+                  type: object
+                candidates:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Selection result
+        '400':
+          description: JSON error
+  /api/fallback/plan:
+    post:
+      summary: Build bounded fallback attempts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lanes:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Fallback plan
+        '400':
+          description: JSON error
+  /sub:
+    post:
+      summary: Build subscription output
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uuid:
+                  type: string
+                host:
+                  type: string
+                source:
+                  type: object
+                candidates:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Subscription text
+          headers:
+            x-selection-reason:
+              schema: { type: string }
+            x-policy-version:
+              schema: { type: string }
+            x-alert-count:
+              schema: { type: string }
+            x-selection-log:
+              schema: { type: string }
+        '400':
+          description: JSON error
+components:
+  schemas:
+    ConfigInput:
+      type: object
+      properties:
+        ENABLE_VLESS: { type: string, enum: [yes, no] }
+        ENABLE_TROJAN: { type: string, enum: [yes, no] }
+        ENABLE_XHTTP: { type: string, enum: [yes, no] }
+        DIVERSITY_ASN_CAP: { type: number, minimum: 0.01, maximum: 1 }
+        MAX_FALLBACK_DEPTH: { type: integer, minimum: 0, maximum: 5 }
+        HEALTH_STALENESS_MS: { type: integer, minimum: 1000, maximum: 86400000 }
+        POLICY_VERSION: { type: string }
+    PreferredIp:
+      type: object
+      required: [host, port, asn]
+      properties:
+        host: { type: string }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        asn: { type: string }
+        provider: { type: string }
+        latencyMs: { type: number }
+        successRate: { type: number }
+        observedAt: { type: number }
