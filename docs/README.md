@@ -26,8 +26,15 @@ HeliosMesh is a Cloudflare Worker project focused on heterogeneous egress policy
 - `400 INVALID_CONFIG`
 - `400 INVALID_PREFERRED_IPS`
 - `400 INVALID_DELETE_PAYLOAD`
+- `401 UNAUTHORIZED`
+- `403 FORBIDDEN`
 - `405 METHOD_NOT_ALLOWED`
 - `404 NOT_FOUND`
+- `503 AUTH_NOT_CONFIGURED`
+## Auth model
+- Admin routes require `Authorization: Bearer <ADMIN_TOKEN>`
+- Admin routes: `/panel`, `/api/config`, `/api/preferred-ips`, `/api/candidates/validate`, `/api/policy/select`, `/api/fallback/plan`
+- Public routes: `/health`, `/sub`
 
 ## Quality gates
 - `npm test`

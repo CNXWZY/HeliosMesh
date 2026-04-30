@@ -16,11 +16,20 @@ export function renderPanel(config, preferredCount) {
     .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .muted{color:#666;font-size:13px}
     pre{background:#f6f6f6;padding:10px;border-radius:8px;overflow:auto}
+    .error{color:#b00020;font-weight:600}
   </style>
 </head>
 <body>
   <h1>HeliosMesh Management Panel</h1>
   <p class="muted">Policy-first control plane · VLESS/Trojan/xhttp</p>
+
+  <div class="card">
+    <h2>Admin Access</h2>
+    <label>Admin Token</label>
+    <input id="adminToken" type="password" placeholder="Paste ADMIN_TOKEN" />
+    <p class="muted">Token is used in Authorization header and not persisted to localStorage.</p>
+    <p id="authError" class="error"></p>
+  </div>
 
   <div class="card">
     <h2>Runtime Config</h2>
@@ -79,11 +88,29 @@ export function renderPanel(config, preferredCount) {
       if (el) el.value = v;
     }
 
+    function authHeaders() {
+      const token = document.getElementById("adminToken").value.trim();
+      if (!token) return null;
+      return {
+        "content-type": "application/json",
+        "authorization": "Bearer " + token,
+      };
+    }
+
     async function api(path, method, body){
-      const res = await fetch(path,{method,headers:{"content-type":"application/json"},body: body?JSON.stringify(body):undefined});
+      const headers = authHeaders();
+      if (!headers) {
+        document.getElementById("authError").textContent = "Admin token is required";
+        return { status: 401, json: { ok:false, error:{ code:"UNAUTHORIZED", message:"Admin token is required" } } };
+      }
+      document.getElementById("authError").textContent = "";
+      const res = await fetch(path,{method,headers,body: body?JSON.stringify(body):undefined});
       const text = await res.text();
       let json = null;
       try{json = JSON.parse(text);}catch{}
+      if (res.status === 401 || res.status === 403) {
+        document.getElementById("authError").textContent = json?.error?.message || "Unauthorized";
+      }
       return {status:res.status, json, text};
     }
 

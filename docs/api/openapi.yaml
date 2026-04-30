@@ -4,192 +4,12 @@ info:
   version: 1.1.0
 servers:
   - url: https://your-worker.workers.dev
-paths:
-  /health:
-    get:
-      summary: Health check
-      responses:
-        '200':
-          description: OK
-  /panel:
-    get:
-      summary: Management panel HTML
-      responses:
-        '200':
-          description: HTML page
-          content:
-            text/html: {}
-  /api/config:
-    get:
-      summary: Get runtime config
-      responses:
-        '200':
-          description: Config payload
-    post:
-      summary: Update runtime config
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConfigInput'
-      responses:
-        '200':
-          description: Config updated
-        '400':
-          description: Validation or JSON error
-  /api/preferred-ips:
-    get:
-      summary: Get preferred IP list
-      responses:
-        '200':
-          description: Preferred list
-    post:
-      summary: Append preferred IPs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                - $ref: '#/components/schemas/PreferredIp'
-                - type: array
-                  items:
-                    $ref: '#/components/schemas/PreferredIp'
-      responses:
-        '200':
-          description: Added
-        '400':
-          description: Validation or JSON error
-    put:
-      summary: Replace preferred IPs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/PreferredIp'
-      responses:
-        '200':
-          description: Replaced
-        '400':
-          description: Validation or JSON error
-    delete:
-      summary: Clear preferred IPs
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [all]
-              properties:
-                all:
-                  type: boolean
-                  enum: [true]
-      responses:
-        '200':
-          description: Cleared
-        '400':
-          description: Invalid payload or JSON error
-  /api/candidates/validate:
-    post:
-      summary: Validate candidate list
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                source:
-                  type: object
-                candidates:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/PreferredIp'
-      responses:
-        '200':
-          description: Validation result
-        '400':
-          description: JSON error
-  /api/policy/select:
-    post:
-      summary: Select candidate by policy
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                source:
-                  type: object
-                candidates:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/PreferredIp'
-      responses:
-        '200':
-          description: Selection result
-        '400':
-          description: JSON error
-  /api/fallback/plan:
-    post:
-      summary: Build bounded fallback attempts
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                lanes:
-                  type: array
-                  items:
-                    type: string
-      responses:
-        '200':
-          description: Fallback plan
-        '400':
-          description: JSON error
-  /sub:
-    post:
-      summary: Build subscription output
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                uuid:
-                  type: string
-                host:
-                  type: string
-                source:
-                  type: object
-                candidates:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/PreferredIp'
-      responses:
-        '200':
-          description: Subscription text
-          headers:
-            x-selection-reason:
-              schema: { type: string }
-            x-policy-version:
-              schema: { type: string }
-            x-alert-count:
-              schema: { type: string }
-            x-selection-log:
-              schema: { type: string }
-        '400':
-          description: JSON error
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
   schemas:
     ConfigInput:
       type: object
@@ -212,3 +32,238 @@ components:
         latencyMs: { type: number }
         successRate: { type: number }
         observedAt: { type: number }
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /panel:
+    get:
+      summary: Management panel HTML
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: HTML page
+          content:
+            text/html: {}
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+  /api/config:
+    get:
+      summary: Get runtime config
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Config payload
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+    post:
+      summary: Update runtime config
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigInput'
+      responses:
+        '200':
+          description: Config updated
+        '400':
+          description: Validation or JSON error
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+  /api/preferred-ips:
+    get:
+      summary: Get preferred IP list
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Preferred list
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+    post:
+      summary: Append preferred IPs
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/PreferredIp'
+                - type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Added
+        '400':
+          description: Validation or JSON error
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+    put:
+      summary: Replace preferred IPs
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Replaced
+        '400':
+          description: Validation or JSON error
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+    delete:
+      summary: Clear preferred IPs
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [all]
+              properties:
+                all:
+                  type: boolean
+                  enum: [true]
+      responses:
+        '200':
+          description: Cleared
+        '400':
+          description: Invalid payload or JSON error
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+  /api/candidates/validate:
+    post:
+      summary: Validate candidate list
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source:
+                  type: object
+                candidates:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Validation result
+        '400':
+          description: JSON error
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+  /api/policy/select:
+    post:
+      summary: Select candidate by policy
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source:
+                  type: object
+                candidates:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Selection result
+        '400':
+          description: JSON error
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+  /api/fallback/plan:
+    post:
+      summary: Build bounded fallback attempts
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lanes:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Fallback plan
+        '400':
+          description: JSON error
+        '401': { description: Missing token }
+        '403': { description: Invalid token }
+        '503': { description: Auth not configured }
+  /sub:
+    post:
+      summary: Build subscription output
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uuid:
+                  type: string
+                host:
+                  type: string
+                source:
+                  type: object
+                candidates:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PreferredIp'
+      responses:
+        '200':
+          description: Subscription text (may be `# empty subscription` when no selectable candidate)
+          headers:
+            x-selection-reason:
+              schema: { type: string }
+            x-policy-version:
+              schema: { type: string }
+            x-alert-count:
+              schema: { type: string }
+            x-selection-log:
+              schema: { type: string }
+        '400':
+          description: JSON error

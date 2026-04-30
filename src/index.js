@@ -16,21 +16,12 @@ import {
 } from "./state/kvStore.js";
 import { json, apiError, methodNotAllowed, notFound } from "./http/errors.js";
 import { parseJsonOrError } from "./http/parseJson.js";
+import { routePolicy } from "./http/routePolicy.js";
+import { requireAdminToken } from "./http/auth.js";
 
 function routeKey(pathname, method) {
   return `${method} ${pathname}`;
 }
-
-const routeMethods = new Map([
-  ["/health", ["GET"]],
-  ["/panel", ["GET"]],
-  ["/api/config", ["GET", "POST"]],
-  ["/api/preferred-ips", ["GET", "POST", "PUT", "DELETE"]],
-  ["/api/candidates/validate", ["POST"]],
-  ["/api/policy/select", ["POST"]],
-  ["/api/fallback/plan", ["POST"]],
-  ["/sub", ["POST"]],
-]);
 
 async function readBody(request) {
   const parsed = await parseJsonOrError(request);
@@ -41,9 +32,14 @@ async function readBody(request) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const allowed = routeMethods.get(url.pathname);
-    if (!allowed) return notFound();
-    if (!allowed.includes(request.method)) return methodNotAllowed(allowed);
+    const policy = routePolicy.get(url.pathname);
+    if (!policy) return notFound();
+    if (!policy.methods.includes(request.method)) return methodNotAllowed(policy.methods);
+
+    if (policy.access === "admin") {
+      const auth = requireAdminToken(request, env);
+      if (!auth.ok) return auth.response;
+    }
 
     const storedConfig = await getConfigState(env);
     const effectiveEnv = { ...env, ...storedConfig };

@@ -10,6 +10,8 @@ DIVERSITY_ASN_CAP = "0.45"
 MAX_FALLBACK_DEPTH = "2"
 HEALTH_STALENESS_MS = "300000"
 POLICY_VERSION = "v1.0.0"
+# Configure via secret in production: wrangler secret put ADMIN_TOKEN
+ADMIN_TOKEN = "replace-with-strong-token"
 
 # Bind a KV namespace as C in Cloudflare dashboard or via wrangler environments.
 # [[kv_namespaces]]
